@@ -15,10 +15,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "洩矢 ケロ / Moriya Kero",
-    template: "%s | Moriya Kero",
+    default: "すわけろ / suwakero",
+    template: "%s | suwakero",
   },
-  description: "京都大学工学部情報学科 — ポートフォリオ・ブログ・アプリ紹介",
+  description: "京都大学工学部情報学科の学生。軽音サークル向けポータルや個人開発のもの、AIとの開発実録。",
 };
 
 export default function RootLayout({

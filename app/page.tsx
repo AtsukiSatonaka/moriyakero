@@ -1,6 +1,13 @@
 import Link from "next/link";
-import { X, Code2, Cpu, ExternalLink } from "lucide-react";
+import { Code2, Cpu, ExternalLink } from "lucide-react";
 import { featuredApps } from "@/data/apps";
+
+const socialLinks = [
+  { href: "https://note.com/suwakero405", label: "note" },
+  { href: "https://x.com/suwakero_405", label: "X" },
+  { href: "https://zenn.dev/suwakero405", label: "Zenn" },
+  { href: "https://github.com/Kerochan-SA", label: "GitHub" },
+] as const;
 
 export default function HomePage() {
   const highlights = featuredApps(4);
@@ -10,21 +17,23 @@ export default function HomePage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-5xl px-6 py-16 text-center sm:py-20">
           <h1 className="mb-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-            洩矢 ケロ / Moriya Kero
+            すわけろ / suwakero
           </h1>
-          <p className="mb-8 text-lg text-slate-600 sm:text-xl">
-            Kyoto University / Engineering / Information Science
+          <p className="mx-auto mb-8 max-w-2xl text-lg text-slate-600 sm:text-xl">
+            京都大学工学部情報学科の学生。軽音サークル向けのポータルとか、個人開発のものを、AIと一緒に作ってます。
           </p>
-          <div className="flex justify-center gap-4">
-            <a
-              href="https://x.com/moriyakero2000"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-slate-900 p-2 text-white transition hover:bg-slate-700"
-              aria-label="X（旧Twitter）"
-            >
-              <X size={24} />
-            </a>
+          <div className="flex flex-wrap justify-center gap-3">
+            {socialLinks.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-900 hover:text-white"
+              >
+                {label}
+              </a>
+            ))}
           </div>
         </div>
       </header>
@@ -34,16 +43,15 @@ export default function HomePage() {
           <h2 className="mb-8 border-l-4 border-indigo-500 pl-4 text-2xl font-bold">
             About Me
           </h2>
-          <div className="grid gap-12 text-slate-700 md:grid-cols-2 md:leading-relaxed">
+          <div className="max-w-3xl space-y-4 leading-relaxed text-slate-700">
             <p>
-              京都大学工学部情報学科計算機科学コース
-              <br />
-              データベースを用いたWeb開発からアルゴリズム設計まで
+              名前は、東方風神録の洩矢諏訪子が好きなところから。だいたいカエルです。趣味も東方くらい。
             </p>
             <p>
-              京大アンプラグド(Cj.)、ZETS(Dr.)の2つの軽音サークルに所属
-              <br />
-              ライブイベントの運営を効率化するためのツール開発など、技術を身近な課題解決に活かそうとしている
+              軽音サークルに二つ入っていて、どちらでも似たようなポータルを作りました。片方は出演エントリーからタイムテーブルまで全体を、もう片方はその一部を担う形です。大学の実験でも、その簡素版みたいなものを試作していました。
+            </p>
+            <p>
+              開発はAntigravity中心で、補助にCodex。Museは状況確認・情報収集・note運用に使っています。研究まわりでも、同じように試行錯誤中です。作って、困って、直した実録はnoteに書いています。
             </p>
           </div>
         </section>
@@ -104,16 +112,18 @@ export default function HomePage() {
         </section>
 
         <section className="mb-8 rounded-xl border border-dashed border-slate-300 bg-white/60 p-8 text-center">
-          <h2 className="text-lg font-semibold text-slate-800">ブログ</h2>
+          <h2 className="text-lg font-semibold text-slate-800">note</h2>
           <p className="mt-2 text-sm text-slate-600">
-            技術メモや制作ログはブログページにまとめています。
+            AIと一緒に作って、困って、直した実録を書いています。
           </p>
-          <Link
-            href="/blog"
+          <a
+            href="https://note.com/suwakero405"
+            target="_blank"
+            rel="noopener noreferrer"
             className="mt-4 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500"
           >
-            ブログを見る
-          </Link>
+            noteを見る
+          </a>
         </section>
 
         <section>
@@ -125,12 +135,13 @@ export default function HomePage() {
               "TypeScript",
               "Python",
               "Next.js",
-              "Java",
               "PostgreSQL",
-              "supabase",
+              "Supabase",
               "Docker",
+              "GitHub Actions",
               "ROS",
               "OCaml",
+              "Java",
             ].map((skill) => (
               <span
                 key={skill}
@@ -144,7 +155,7 @@ export default function HomePage() {
       </main>
 
       <footer className="py-12 text-center text-sm text-slate-400">
-        © 2026 Moriya Kero. Powered by Next.js & Moriyakero.
+        © 2026 suwakero
       </footer>
     </div>
   );
