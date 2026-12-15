@@ -21,45 +21,42 @@ export const metadata: Metadata = {
 
 export default function SaisenPage() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <main className="mx-auto max-w-5xl px-6 py-12">
-        <p className="text-sm text-slate-500">
-          <Link href="/games" className="hover:text-indigo-600">
-            ← クソゲー置き場
-          </Link>
-        </p>
-        <h1 className="mb-2 mt-4 text-center text-3xl font-bold tracking-tight">
+    <div className="relative h-[calc(100dvh-53px)] w-full overflow-hidden text-slate-900">
+      <SaisenGame />
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
+        <Link
+          href="/games"
+          className="pointer-events-auto rounded-full bg-white/85 px-3 py-1.5 text-xs font-bold text-slate-700 shadow hover:text-indigo-600"
+        >
+          ← クソゲー置き場
+        </Link>
+        <h1 className="rounded-full bg-white/85 px-4 py-1.5 text-sm font-bold tracking-tight shadow">
           諏訪子の鉄輪、どこまで飛ぶ？
         </h1>
-        <p className="mb-8 text-center text-sm text-slate-600">
-          鉄の輪を引っ張って離すだけ。守矢神社の賽銭箱に入れよう。引っ張りすぎ注意。
-        </p>
-        <SaisenGame />
-        <p className="mt-10 text-center text-xs text-slate-400">
-          本作は東方Projectの二次創作です。公式素材は使用していません。
-        </p>
-        <p className="mt-4 text-center text-sm text-slate-500">
-          作った過程は
-          <a
-            href="https://note.com/suwakero405"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mx-1 font-medium text-indigo-600 hover:underline"
-          >
-            note
-          </a>
-          、新作のお知らせは
-          <a
-            href="https://x.com/suwakero_405"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mx-1 font-medium text-indigo-600 hover:underline"
-          >
-            X（@suwakero_405）
-          </a>
-          で。
-        </p>
-      </main>
+        <span className="hidden w-28 sm:block" />
+      </div>
+      <p className="absolute bottom-8 left-3 text-[10px] text-slate-600/80">
+        本作は東方Projectの二次創作です。公式素材は使用していません。
+      </p>
+      <p className="absolute bottom-8 right-3 text-xs text-slate-600">
+        <a
+          href="https://note.com/suwakero405"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-indigo-700 hover:underline"
+        >
+          note
+        </a>
+        {" / "}
+        <a
+          href="https://x.com/suwakero_405"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-indigo-700 hover:underline"
+        >
+          X
+        </a>
+      </p>
     </div>
   );
 }
