@@ -159,9 +159,13 @@ export function SaisenGame() {
 
   function toSvg(e: React.PointerEvent): Vec {
     const rect = svgRef.current!.getBoundingClientRect();
+    // preserveAspectRatio="xMidYMid meet" のレターボックス分を差し引く
+    const scale = Math.min(rect.width / 800, rect.height / 450);
+    const offsetX = (rect.width - 800 * scale) / 2;
+    const offsetY = (rect.height - 450 * scale) / 2;
     return {
-      x: ((e.clientX - rect.left) / rect.width) * 800,
-      y: ((e.clientY - rect.top) / rect.height) * 450,
+      x: (e.clientX - rect.left - offsetX) / scale,
+      y: (e.clientY - rect.top - offsetY) / scale,
     };
   }
 
@@ -273,11 +277,11 @@ export function SaisenGame() {
   const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent("https://suwakero.vercel.app/games/saisen")}`;
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100">
       <svg
         ref={svgRef}
         viewBox="0 0 800 450"
-        className="w-full touch-none select-none rounded-2xl border border-emerald-200 shadow-sm"
+        className="absolute inset-0 h-full w-full touch-none select-none"
         role="img"
         aria-label="諏訪子が鉄の輪を引っ張って投げるゲーム画面"
         onPointerDown={onPointerDown}
@@ -332,12 +336,12 @@ export function SaisenGame() {
         ) : null}
       </svg>
 
-      <p className="mt-3 text-center text-xs text-slate-500">
+      <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-xs font-medium text-emerald-900/70">
         左下へ引っ張るほど強く、角度で飛距離が変わる。賽銭箱に入れれば大当たり。
       </p>
 
       {phase === "done" && result ? (
-        <div ref={resultRef} className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+        <div ref={resultRef} className="absolute inset-x-4 bottom-10 mx-auto max-w-md rounded-2xl border border-slate-200 bg-white/95 p-5 text-center shadow-xl">
           <p className="text-2xl font-bold text-slate-900">{result.label}</p>
           <p className="mt-2 text-sm text-slate-600">{result.detail}</p>
           <p className="mt-4 text-sm text-slate-500">
