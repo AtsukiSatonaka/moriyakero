@@ -20,11 +20,7 @@ export default function AppsPage() {
       <main className="mx-auto max-w-5xl px-6 py-16">
         <h1 className="mb-2 text-3xl font-bold tracking-tight">アプリ・制作物</h1>
         <p className="mb-12 max-w-2xl text-slate-600">
-          公開URLやリポジトリは{" "}
-          <code className="rounded bg-slate-200 px-1.5 py-0.5 text-sm">data/apps.ts</code>{" "}
-          の <code className="rounded bg-slate-200 px-1.5 py-0.5 text-sm">url</code> /{" "}
-          <code className="rounded bg-slate-200 px-1.5 py-0.5 text-sm">repositoryUrl</code>{" "}
-          に追記すると、ここからリンクできます。
+          軽音サークル向けのポータルや個人開発のものなど、作って運用しているものの一覧です。開発の実録はnoteに書いています。
         </p>
         <div className="grid gap-6 md:grid-cols-2">
           {apps.map((app) => (
@@ -74,9 +70,6 @@ export default function AppsPage() {
                   </span>
                 ))}
               </div>
-              {!app.url && !app.repositoryUrl ? (
-                <p className="mt-4 text-xs text-slate-400">リンクは未設定です</p>
-              ) : null}
             </article>
           ))}
         </div>

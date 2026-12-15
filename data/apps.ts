@@ -13,17 +13,25 @@ export type AppEntry = {
  */
 export const apps: AppEntry[] = [
   {
-    id: "zets-movie-share",
-    title: "ZETS-movie-share",
+    id: "keion-portal",
+    title: "軽音サークル向けポータル",
     description:
-      "軽音サークルのライブ運営を支えるフルスタックWebアプリ。エントリー管理からタイムテーブル作成まで。",
-    tags: ["Next.js", "Prisma", "Supabase"],
+      "出演エントリー、タイムテーブル作成、連絡まわりをまとめるWebアプリ。二つの軽音サークルで、規模の違うものをそれぞれ運用しています。",
+    tags: ["Next.js", "TypeScript", "Supabase"],
+  },
+  {
+    id: "note-devlog",
+    title: "AIと個人開発の実録（note）",
+    description:
+      "AIエージェントと作って困って直した記録。考え方・結果・失敗談は無料で、再現材料は有料記事にまとめています。",
+    url: "https://note.com/suwakero405",
+    tags: ["note", "AIエージェント", "個人開発"],
   },
   {
     id: "ros-robotics",
-    title: "ROS Robotics",
+    title: "ROSロボット制御（大学の実験）",
     description:
-      "ROSを用いたロボット制御アルゴリズムの開発。画像認識やパスプランニングの実装。計算機科学実験4前半。",
+      "ROSを用いたロボット制御アルゴリズムの開発。画像認識やパスプランニングの実装。",
     tags: ["C++ / Python", "ROS", "OpenCV"],
   },
 ];

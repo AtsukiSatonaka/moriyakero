@@ -6,6 +6,10 @@ const links = [
   { href: "/", label: "ホーム" },
   { href: "/apps", label: "アプリ" },
   { href: "/blog", label: "ブログ" },
+] as const;
+
+// 自分専用ページ。ログインしているときだけナビに出す
+const memberLinks = [
   { href: "/lives", label: "出演" },
   { href: "/academics", label: "履修" },
 ] as const;
@@ -30,21 +34,23 @@ export async function SiteNav() {
           href="/"
           className="text-sm font-semibold tracking-tight text-slate-900 hover:text-indigo-600"
         >
-          Moriya Kero
+          suwakero
         </Link>
         <nav
           className="flex max-w-[min(100%,24rem)] flex-wrap justify-end gap-x-1 gap-y-1 sm:max-w-none sm:gap-4"
           aria-label="メイン"
         >
-          {links.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="rounded-md px-2 py-1.5 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:px-3"
-            >
-              {label}
-            </Link>
-          ))}
+          {[...links, ...(isLoggedIn ? memberLinks : [])].map(
+            ({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                className="rounded-md px-2 py-1.5 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:px-3"
+              >
+                {label}
+              </Link>
+            ),
+          )}
           {isLoggedIn ? (
             <SignOutButton />
           ) : (
