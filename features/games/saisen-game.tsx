@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// 座標系: viewBox 0 0 800 450。地面 y=390
-const GROUND_Y = 390;
-const START = { x: 150, y: 270 };
-const BOX = { x: 640, y: GROUND_Y - 46, w: 110, h: 46 };
+// 座標系: viewBox 0 0 800 640。地面 y=560
+const GROUND_Y = 560;
+const START = { x: 150, y: 440 };
+const BOX = { x: 620, y: GROUND_Y - 62, w: 145, h: 62 };
 const GRAVITY = 900; // px/s^2
 const MAX_PULL = 190;
 
@@ -72,7 +72,7 @@ function judge(landX: number, inBox: boolean): Result {
 // 諏訪子風オリジナル描画（公式素材は使わない）
 function Suwako() {
   return (
-    <g transform={`translate(${START.x - 95} ${GROUND_Y - 150})`}>
+    <g transform={`translate(${START.x - 128} ${GROUND_Y - 203}) scale(1.35)`}>
       {/* 鉄の輪（背後） */}
       <circle cx="34" cy="52" r="40" fill="none" stroke="#64748b" strokeWidth="7" />
       {/* スカート */}
@@ -102,7 +102,7 @@ function Suwako() {
 
 function Shrine() {
   return (
-    <g>
+    <g transform={`translate(-245 ${GROUND_Y - 560 * 1.35}) scale(1.35)`}>
       {/* 本殿 */}
       <rect x="620" y={GROUND_Y - 120} width="150" height="120" fill="#fef3c7" />
       <path d={`M608 ${GROUND_Y - 120} L695 ${GROUND_Y - 168} L782 ${GROUND_Y - 120} Z`} fill="#991b1b" />
@@ -142,6 +142,7 @@ export function SaisenGame() {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
+  const anchorRef = useRef<Vec>({ x: 0, y: 0 });
 
   const resultRef = useRef<HTMLDivElement | null>(null);
 
@@ -160,9 +161,9 @@ export function SaisenGame() {
   function toSvg(e: React.PointerEvent): Vec {
     const rect = svgRef.current!.getBoundingClientRect();
     // preserveAspectRatio="xMidYMid meet" のレターボックス分を差し引く
-    const scale = Math.min(rect.width / 800, rect.height / 450);
+    const scale = Math.min(rect.width / 800, rect.height / 640);
     const offsetX = (rect.width - 800 * scale) / 2;
-    const offsetY = (rect.height - 450 * scale) / 2;
+    const offsetY = (rect.height - 640 * scale) / 2;
     return {
       x: (e.clientX - rect.left - offsetX) / scale,
       y: (e.clientY - rect.top - offsetY) / scale,
@@ -173,26 +174,30 @@ export function SaisenGame() {
     if (phase === "flying") return;
     draggingRef.current = true;
     (e.target as Element).setPointerCapture(e.pointerId);
+    anchorRef.current = toSvg(e);
     setResult(null);
     setRing(START);
+    setPull({ x: 0, y: 0 });
     setPhase("aiming");
-    onPointerMove(e);
   }
 
   function onPointerMove(e: React.PointerEvent) {
     if (!draggingRef.current) return;
     const p = toSvg(e);
-    let dx = p.x - START.x;
-    let dy = p.y - START.y;
+    let dx = p.x - anchorRef.current.x;
+    let dy = p.y - anchorRef.current.y;
     const len = Math.hypot(dx, dy);
     if (len > MAX_PULL) {
       dx = (dx / len) * MAX_PULL;
       dy = (dy / len) * MAX_PULL;
     }
-    dx = Math.max(dx, 34 - START.x);
-    dy = Math.min(dy, GROUND_Y - 26 - START.y);
+    // パワーと発射方向は引っ張りベクトルそのまま（100%まで届く）。
+    // 輪の見た目だけ画面内・地面上に収める
     setPull({ x: dx, y: dy });
-    setRing({ x: START.x + dx, y: START.y + dy });
+    setRing({
+      x: Math.max(34, START.x + dx),
+      y: Math.min(GROUND_Y - 26, START.y + dy),
+    });
   }
 
   function onPointerUp() {
@@ -280,7 +285,7 @@ export function SaisenGame() {
     <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100">
       <svg
         ref={svgRef}
-        viewBox="0 0 800 450"
+        viewBox="0 0 800 640"
         className="absolute inset-0 h-full w-full touch-none select-none"
         role="img"
         aria-label="諏訪子が鉄の輪を引っ張って投げるゲーム画面"
@@ -295,11 +300,11 @@ export function SaisenGame() {
             <stop offset="100%" stopColor="#ecfdf5" />
           </linearGradient>
         </defs>
-        <rect width="800" height="450" fill="url(#sky)" />
-        <circle cx="720" cy="64" r="30" fill="#fde68a" />
+        <rect width="800" height="640" fill="url(#sky)" />
+        <circle cx="720" cy="80" r="34" fill="#fde68a" /><ellipse cx="180" cy="110" rx="90" ry="26" fill="#ffffff" opacity="0.8" /><ellipse cx="520" cy="70" rx="110" ry="30" fill="#ffffff" opacity="0.7" /><ellipse cx="360" cy="190" rx="80" ry="22" fill="#ffffff" opacity="0.6" />
         {/* 守矢の山 */}
-        <path d="M430 390 L600 210 L770 390 Z" fill="#a7f3d0" opacity="0.7" />
-        <rect y={GROUND_Y} width="800" height={450 - GROUND_Y} fill="#6ee7b7" />
+        <path d="M400 560 L600 300 L800 560 Z" fill="#a7f3d0" opacity="0.7" /><path d="M-40 560 L180 380 L400 560 Z" fill="#bbf7d0" opacity="0.6" />
+        <rect y={GROUND_Y} width="800" height={640 - GROUND_Y} fill="#6ee7b7" />
         <Shrine />
         <Suwako />
         {/* 引っ張りゴム */}
