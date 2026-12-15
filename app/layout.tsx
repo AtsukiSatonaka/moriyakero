@@ -14,6 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://suwakero.vercel.app"),
   title: {
     default: "すわけろ / suwakero",
     template: "%s | suwakero",

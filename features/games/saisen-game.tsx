@@ -137,7 +137,7 @@ export function SaisenGame() {
   const shareText = result
     ? `賽銭を投げたら「${result.label}」だった（パワー${result.power}、ご利益${result.blessingYen.toLocaleString()}円分） #賽銭どこまで飛ぶ`
     : "";
-  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent("https://moriyakero.vercel.app/games/saisen")}`;
+  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent("https://suwakero.vercel.app/games/saisen")}`;
 
   return (
     <div className="mx-auto w-full max-w-2xl">
