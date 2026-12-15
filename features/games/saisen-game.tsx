@@ -139,6 +139,11 @@ export function SaisenGame() {
   const [pull, setPull] = useState<Vec>({ x: 0, y: 0 });
   const [ring, setRing] = useState<Vec>(START);
   const [result, setResult] = useState<Result | null>(null);
+  const [trail, setTrail] = useState<Vec[]>([]);
+  const [burst, setBurst] = useState<{ x: number; y: number; kind: "dust" | "in" } | null>(null);
+  const [shake, setShake] = useState(0);
+  const [space, setSpace] = useState(false);
+  const [launchPower, setLaunchPower] = useState(0);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
@@ -176,6 +181,9 @@ export function SaisenGame() {
     (e.target as Element).setPointerCapture(e.pointerId);
     anchorRef.current = toSvg(e);
     setResult(null);
+    setTrail([]);
+    setBurst(null);
+    setSpace(false);
     setRing(START);
     setPull({ x: 0, y: 0 });
     setPhase("aiming");
@@ -216,6 +224,9 @@ export function SaisenGame() {
     let pos: Vec = { ...ring };
     let last = performance.now();
     let bounces = 0;
+    setLaunchPower(power / MAX_PULL);
+    setShake((n) => n + 1);
+    setTrail([]);
     setPhase("flying");
 
     const tick = (now: number) => {
@@ -226,6 +237,8 @@ export function SaisenGame() {
 
       const inBoxX = pos.x > BOX.x && pos.x < BOX.x + BOX.w;
       if (inBoxX && pos.y >= BOX.y - 6 && vy >= 0) {
+        setBurst({ x: BOX.x + BOX.w / 2, y: BOX.y, kind: "in" });
+        setShake((n) => n + 1);
         setRing({ x: BOX.x + BOX.w / 2, y: BOX.y + 12 });
         setResult(judge(pos.x, true));
         setPhase("done");
@@ -234,6 +247,7 @@ export function SaisenGame() {
       if (pos.y >= GROUND_Y - 14) {
         pos.y = GROUND_Y - 14;
         if (Math.abs(vy) > 240 && bounces < 3) {
+          setBurst({ x: pos.x, y: GROUND_Y, kind: "dust" });
           vy = -vy * 0.42;
           vx *= 0.72;
           bounces += 1;
@@ -242,6 +256,7 @@ export function SaisenGame() {
           vx *= 0.9;
           vy = 0;
           if (Math.abs(vx) < 24 || pos.x > 860) {
+            setBurst({ x: pos.x, y: GROUND_Y, kind: "dust" });
             setRing(pos);
             setResult(judge(pos.x, false));
             setPhase("done");
@@ -255,6 +270,8 @@ export function SaisenGame() {
         setPhase("done");
         return;
       }
+      if (pos.y < -40) setSpace(true);
+      setTrail((t) => [...t.slice(-26), { ...pos }]);
       setRing({ ...pos });
       rafRef.current = requestAnimationFrame(tick);
     };
@@ -281,9 +298,17 @@ export function SaisenGame() {
     : "";
   const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent("https://suwakero.vercel.app/games/saisen")}`;
 
+  const shakeAmp = phase === "flying" || phase === "done" ? Math.round(launchPower * 14) : 0;
   return (
     <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100">
+      <style>{`
+        @keyframes saisen-shake { 0%{transform:translate(0,0)} 20%{transform:translate(${-shakeAmp}px,${shakeAmp / 2}px)} 40%{transform:translate(${shakeAmp}px,${-shakeAmp / 2}px)} 60%{transform:translate(${-shakeAmp / 2}px,${-shakeAmp / 3}px)} 80%{transform:translate(${shakeAmp / 2}px,${shakeAmp / 3}px)} 100%{transform:translate(0,0)} }
+        @keyframes saisen-burst { 0%{opacity:1} 100%{opacity:0} }
+        @keyframes saisen-pop { 0%{transform:scale(.4);opacity:0} 40%{transform:scale(1.25);opacity:1} 100%{transform:scale(1);opacity:1} }
+      `}</style>
       <svg
+        key={shake}
+        style={shakeAmp > 2 ? { animation: "saisen-shake .45s ease-out" } : undefined}
         ref={svgRef}
         viewBox="0 0 800 640"
         className="absolute inset-0 h-full w-full touch-none select-none"
@@ -323,6 +348,40 @@ export function SaisenGame() {
         {previewDots.map((d, i) => (
           <circle key={i} cx={d.x} cy={d.y} r="4" fill="#4f46e5" opacity={0.75 - i * 0.04} />
         ))}
+        {space ? (
+          <g>
+            <rect width="800" height="640" fill="#0f172a" opacity="0.88" />
+            {[[80,90],[200,50],[340,120],[480,60],[620,110],[740,40],[140,220],[560,200],[700,260],[260,300]].map(([cx,cy],i)=>(
+              <circle key={i} cx={cx} cy={cy} r={i%3+2} fill="#fde68a" />
+            ))}
+            <text x="400" y="180" textAnchor="middle" fontSize="44" fontWeight="bold" fill="#f8fafc">宇宙へ到達</text>
+          </g>
+        ) : null}
+        {/* 残像トレイル */}
+        {trail.map((t, i) => (
+          <circle key={i} cx={t.x} cy={t.y} r={4 + (i / Math.max(1, trail.length)) * 16} fill="none" stroke="#818cf8" strokeWidth="3" opacity={(i / Math.max(1, trail.length)) * 0.55} />
+        ))}
+        {/* 集中線 */}
+        {phase === "flying" && launchPower > 0.65 ? (
+          <g stroke="#ffffff" strokeWidth="3" opacity="0.7">
+            {[-70,-40,-15,15,40,70].map((dy,i)=>(
+              <line key={i} x1={ring.x-190} y1={ring.y+dy} x2={ring.x-60} y2={ring.y+dy*0.6} />
+            ))}
+          </g>
+        ) : null}
+        {/* 着地・インのバースト */}
+        {burst ? (
+          <g style={{ animation: "saisen-burst .8s ease-out forwards" }}>
+            {Array.from({length: burst.kind === "in" ? 18 : 10}).map((_,i)=>{
+              const a=(i/(burst.kind==="in"?18:10))*Math.PI*2;
+              const r=burst.kind==="in"?86:44;
+              return <circle key={i} cx={burst.x+Math.cos(a)*r} cy={burst.y+Math.sin(a)*r*0.7} r={burst.kind==="in"?7:6} fill={burst.kind==="in"?(i%2?"#f59e0b":"#ec4899"):"#d6d3d1"} />;
+            })}
+            {burst.kind === "in" ? (
+              <text x={burst.x} y={burst.y-70} textAnchor="middle" fontSize="40" fontWeight="bold" fill="#b45309" style={{transformOrigin:`${burst.x}px ${burst.y-70}px`, animation:"saisen-pop .5s ease-out"}}>ドーン！</text>
+            ) : null}
+          </g>
+        ) : null}
         {/* 鉄の輪 */}
         <circle cx={ring.x} cy={ring.y} r="22" fill="none" stroke="#475569" strokeWidth="8" />
         <circle cx={ring.x} cy={ring.y} r="22" fill="none" stroke="#94a3b8" strokeWidth="2" />
@@ -367,6 +426,9 @@ export function SaisenGame() {
                 setRing(START);
                 setPull({ x: 0, y: 0 });
                 setResult(null);
+                setTrail([]);
+                setBurst(null);
+                setSpace(false);
               }}
               className="rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-500"
             >
