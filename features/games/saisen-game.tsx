@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 // 座標系: viewBox 0 0 800 450。地面 y=390
 const GROUND_Y = 390;
-const START = { x: 150, y: 300 };
-const BOX = { x: 660, y: GROUND_Y - 46, w: 84, h: 46 };
+const START = { x: 150, y: 270 };
+const BOX = { x: 640, y: GROUND_Y - 46, w: 110, h: 46 };
 const GRAVITY = 900; // px/s^2
 const MAX_PULL = 190;
 
@@ -33,8 +33,16 @@ function judge(landX: number, inBox: boolean): Result {
     return {
       distanceM,
       label: "足元に転がった",
-      detail: "引っ張りが足りない。諏訪子が首をかしげている。",
+      detail: "もっと大きく引っ張ってみよう。諏訪子はまだ本気を出していない。",
       blessingYen: 0,
+    };
+  }
+  if (landX < 420) {
+    return {
+      distanceM,
+      label: "境内の真ん中に落下",
+      detail: "まだまだ遠い。角度を浅くするか、もっと引っ張ろう。",
+      blessingYen: distanceM * 10,
     };
   }
   if (landX < BOX.x - 30) {
@@ -42,7 +50,7 @@ function judge(landX: number, inBox: boolean): Result {
       distanceM,
       label: "賽銭箱の手前に落下",
       detail: "あと少し。神奈子様は見ていたが、拾ってはくれなかった。",
-      blessingYen: 500,
+      blessingYen: 500 + distanceM * 20,
     };
   }
   if (landX <= 800) {
@@ -50,7 +58,7 @@ function judge(landX: number, inBox: boolean): Result {
       distanceM,
       label: "守矢神社を飛び越えた",
       detail: "鉄の輪は本殿の裏へ消えた。早苗が拾いに行った。",
-      blessingYen: 3000,
+      blessingYen: 3000 + distanceM * 30,
     };
   }
   return {
@@ -96,26 +104,27 @@ function Shrine() {
   return (
     <g>
       {/* 本殿 */}
-      <rect x="636" y={GROUND_Y - 120} width="132" height="120" fill="#fef3c7" />
-      <path d={`M624 ${GROUND_Y - 120} L702 ${GROUND_Y - 168} L780 ${GROUND_Y - 120} Z`} fill="#991b1b" />
-      <rect x="688" y={GROUND_Y - 84} width="28" height="84" fill="#78350f" />
+      <rect x="620" y={GROUND_Y - 120} width="150" height="120" fill="#fef3c7" />
+      <path d={`M608 ${GROUND_Y - 120} L695 ${GROUND_Y - 168} L782 ${GROUND_Y - 120} Z`} fill="#991b1b" />
+      <rect x="681" y={GROUND_Y - 84} width="28" height="84" fill="#78350f" />
       {/* 賽銭箱 */}
       <rect x={BOX.x} y={BOX.y} width={BOX.w} height={BOX.h} rx="4" fill="#92400e" />
-      {[0, 1, 2, 3].map((i) => (
+      {[0, 1, 2, 3, 4].map((i) => (
         <rect
           key={i}
-          x={BOX.x + 8 + i * 19}
+          x={BOX.x + 10 + i * 21}
           y={BOX.y + 4}
           width="7"
           height={BOX.h - 8}
           fill="#451a03"
         />
       ))}
+      <rect x={BOX.x + 22} y={BOX.y + 12} width={BOX.w - 44} height="24" rx="4" fill="#fef3c7" />
       <text
         x={BOX.x + BOX.w / 2}
-        y={BOX.y - 8}
+        y={BOX.y + 29}
         textAnchor="middle"
-        fontSize="17"
+        fontSize="16"
         fontWeight="bold"
         fill="#92400e"
       >
@@ -133,6 +142,14 @@ export function SaisenGame() {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const draggingRef = useRef(false);
+
+  const resultRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (phase === "done") {
+      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [phase]);
 
   useEffect(() => {
     return () => {
@@ -168,6 +185,8 @@ export function SaisenGame() {
       dx = (dx / len) * MAX_PULL;
       dy = (dy / len) * MAX_PULL;
     }
+    dx = Math.max(dx, 34 - START.x);
+    dy = Math.min(dy, GROUND_Y - 26 - START.y);
     setPull({ x: dx, y: dy });
     setRing({ x: START.x + dx, y: START.y + dy });
   }
@@ -197,7 +216,7 @@ export function SaisenGame() {
       pos = { x: pos.x + vx * dt, y: pos.y + vy * dt };
 
       const inBoxX = pos.x > BOX.x && pos.x < BOX.x + BOX.w;
-      if (inBoxX && pos.y >= BOX.y && pos.y <= BOX.y + 26 && vy > 0) {
+      if (inBoxX && pos.y >= BOX.y && pos.y <= BOX.y + 30 && vy > 0) {
         setRing({ x: BOX.x + BOX.w / 2, y: BOX.y + 12 });
         setResult(judge(pos.x, true));
         setPhase("done");
@@ -296,8 +315,8 @@ export function SaisenGame() {
           <circle key={i} cx={d.x} cy={d.y} r="4" fill="#4f46e5" opacity={0.75 - i * 0.04} />
         ))}
         {/* 鉄の輪 */}
-        <circle cx={ring.x} cy={ring.y} r="17" fill="none" stroke="#475569" strokeWidth="7" />
-        <circle cx={ring.x} cy={ring.y} r="17" fill="none" stroke="#94a3b8" strokeWidth="2" />
+        <circle cx={ring.x} cy={ring.y} r="22" fill="none" stroke="#475569" strokeWidth="8" />
+        <circle cx={ring.x} cy={ring.y} r="22" fill="none" stroke="#94a3b8" strokeWidth="2" />
         {phase === "ready" ? (
           <g>
             <rect x="190" y="36" width="420" height="46" rx="23" fill="#ffffff" opacity="0.92" />
@@ -318,7 +337,7 @@ export function SaisenGame() {
       </p>
 
       {phase === "done" && result ? (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+        <div ref={resultRef} className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
           <p className="text-2xl font-bold text-slate-900">{result.label}</p>
           <p className="mt-2 text-sm text-slate-600">{result.detail}</p>
           <p className="mt-4 text-sm text-slate-500">
