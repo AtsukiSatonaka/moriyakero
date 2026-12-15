@@ -56,9 +56,9 @@ function judge(landX: number, inBox: boolean): Result {
   if (landX <= 800) {
     return {
       distanceM,
-      label: "守矢神社を飛び越えた",
-      detail: "鉄の輪は本殿の裏へ消えた。早苗が拾いに行った。",
-      blessingYen: 3000 + distanceM * 30,
+      label: "賽銭箱のすぐ横に落下",
+      detail: "惜しい。賽銭箱の横で静かに転がった。",
+      blessingYen: 500 + distanceM * 20,
     };
   }
   return {
@@ -220,7 +220,7 @@ export function SaisenGame() {
       pos = { x: pos.x + vx * dt, y: pos.y + vy * dt };
 
       const inBoxX = pos.x > BOX.x && pos.x < BOX.x + BOX.w;
-      if (inBoxX && pos.y >= BOX.y && pos.y <= BOX.y + 30 && vy > 0) {
+      if (inBoxX && pos.y >= BOX.y - 6 && vy >= 0) {
         setRing({ x: BOX.x + BOX.w / 2, y: BOX.y + 12 });
         setResult(judge(pos.x, true));
         setPhase("done");
