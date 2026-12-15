@@ -5,6 +5,7 @@ import { SignOutButton } from "@/features/band/components/sign-out-button";
 const links = [
   { href: "/", label: "ホーム" },
   { href: "/apps", label: "アプリ" },
+  { href: "/games", label: "ゲーム" },
   { href: "/blog", label: "ブログ" },
 ] as const;
 
