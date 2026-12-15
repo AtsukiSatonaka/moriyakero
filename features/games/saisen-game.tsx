@@ -65,7 +65,7 @@ function judge(landX: number, inBox: boolean): Result {
     distanceM: distanceM + 9999,
     label: "鉄の輪、宇宙へ",
     detail: "引っ張りすぎた。輪は大気圏を突破し、諏訪子の管轄外へ。",
-    blessingYen: 100000,
+    blessingYen: 30000,
   };
 }
 
