@@ -13,7 +13,7 @@ export default function GamesPage() {
       <main className="mx-auto max-w-5xl px-6 py-16">
         <h1 className="mb-2 text-3xl font-bold tracking-tight">クソゲー置き場</h1>
         <p className="mb-12 max-w-2xl text-slate-600">
-          思いついたら作る、30秒で終わるブラウザゲーム置き場。登録不要、スマホでそのまま遊べます。結果はXにシェアできます。
+          思いついたら作る、30秒で終わる東方二次創作ブラウザゲーム置き場。登録不要、スマホでそのまま遊べます。結果はXにシェアできます。
         </p>
         <div className="grid gap-6 md:grid-cols-2">
           {games.map((game) => (

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "賽銭、どこまで飛ぶ？";
+export const alt = "諏訪子の鉄輪、どこまで飛ぶ？";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -19,7 +19,7 @@ export default function Image() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ fontSize: 120, display: "flex" }}>🐸🪙⛩️</div>
+        <div style={{ fontSize: 44, fontWeight: 700, color: "#7c3aed", display: "flex" }}>東方Project 二次創作</div>
         <div
           style={{
             fontSize: 84,
@@ -29,12 +29,12 @@ export default function Image() {
             display: "flex",
           }}
         >
-          賽銭、どこまで飛ぶ？
+          諏訪子の鉄輪、どこまで飛ぶ？
         </div>
         <div
           style={{ fontSize: 36, color: "#475569", marginTop: 16, display: "flex" }}
         >
-          力加減をミスると、賽銭は宇宙まで飛んでいく
+          引っ張りすぎると、鉄の輪は宇宙まで飛んでいく
         </div>
         <div
           style={{ fontSize: 30, color: "#4f46e5", marginTop: 32, display: "flex" }}
